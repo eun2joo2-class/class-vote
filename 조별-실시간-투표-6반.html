@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>조별 실시간 투표 - 6반</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EC;
+    --page-bg:#E8E1D2;
+    --ink:#221D16;
+    --ink-soft:#7A7266;
+    --red:#D3452B;
+    --yellow:#F2B705;
+    --line:#D8CFBC;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--page-bg);
+    background-image:radial-gradient(var(--line) 1px, transparent 1px);
+    background-size:14px 14px;
+    color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif;
+    min-height:100vh;
+  }
+  .display{font-family:'Bebas Neue',sans-serif; letter-spacing:0.03em;}
+  .mono{font-family:'Space Mono',monospace;}
+
+  .receipt-shell{
+    position:relative;
+    max-width:440px;
+    margin:28px auto 44px;
+    background:var(--paper);
+    padding:30px 22px 38px;
+    box-shadow:0 10px 30px rgba(34,29,22,0.18);
+  }
+  .receipt-shell::before,.receipt-shell::after{
+    content:'';
+    position:absolute;
+    left:0; right:0; height:11px;
+    background:
+      linear-gradient(135deg, var(--page-bg) 50%, transparent 50%) 0 0/12px 12px repeat-x,
+      linear-gradient(-135deg, var(--page-bg) 50%, transparent 50%) 0 0/12px 12px repeat-x;
+  }
+  .receipt-shell::before{ top:-10px; background-position:0 100%,0 100%; transform:scaleY(-1);}
+  .receipt-shell::after{ bottom:-10px; }
+
+  .store-header{text-align:center; margin-bottom:18px;}
+  .barcode-mini{
+    height:20px; margin:0 auto 10px; width:70%;
+    background:repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 10px);
+    opacity:0.85;
+  }
+  .brand{font-family:'Bebas Neue',sans-serif; font-size:34px; margin:0; letter-spacing:0.06em;}
+  .tagline{margin:2px 0 0; font-size:12px; color:var(--ink-soft); font-family:'Space Mono',monospace;}
+  .divider{border:none; border-top:2px dashed var(--line); margin:16px 0;}
+
+  .home-actions{display:flex; flex-direction:column; gap:14px; margin-top:22px;}
+  .stamp-btn{
+    border:2px solid var(--ink); border-radius:6px; padding:16px 10px; cursor:pointer;
+    font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.04em;
+    background:var(--paper); color:var(--ink); transition:transform .12s ease;
+  }
+  .stamp-btn:active{transform:scale(0.97);}
+  .stamp-btn .sub{display:block; font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0; margin-top:4px; color:var(--ink-soft);}
+  .stamp-red{background:var(--red); color:#fff; border-color:var(--red);}
+  .stamp-red .sub{color:#ffe4de;}
+  .stamp-ink{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .stamp-ink .sub{color:#cfc9be;}
+
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .back-btn{background:none; border:none; font-family:'Space Mono',monospace; font-size:13px; color:var(--ink-soft); cursor:pointer; padding:6px 0;}
+  .back-btn:hover{color:var(--ink);}
+  .step-label{font-family:'Space Mono',monospace; font-size:11px; color:var(--ink-soft); text-align:center; margin-bottom:6px;}
+  .h2{font-family:'Bebas Neue',sans-serif; font-size:26px; text-align:center; margin:0 0 16px;}
+
+  .group-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .tag-btn{
+    position:relative; border:2px dashed var(--ink-soft); background:var(--paper);
+    border-radius:4px; padding:16px 4px; font-family:'Bebas Neue',sans-serif; font-size:20px;
+    cursor:pointer; color:var(--ink);
+  }
+  .tag-btn::before{
+    content:''; position:absolute; top:6px; left:6px; width:7px; height:7px; border-radius:50%;
+    background:var(--paper); box-shadow:inset 0 0 0 1.3px var(--ink-soft);
+  }
+  .tag-btn:active{transform:scale(0.96);}
+  .tag-btn.done{border-style:solid; border-color:var(--red); color:var(--red); opacity:0.6;}
+  .tag-btn .check{display:block; font-family:'Space Mono',monospace; font-size:10px; margin-top:2px;}
+
+  .criteria-card{border:1px solid var(--line); border-radius:6px; padding:14px 14px 10px; margin-bottom:12px; background:#fff;}
+  .criteria-label{font-size:14px; font-weight:700; margin-bottom:8px;}
+  .stars{display:flex; gap:6px; font-size:28px; line-height:1;}
+  .star{cursor:pointer; color:var(--line); user-select:none;}
+  .star.filled{color:var(--yellow); text-shadow:0 0 0 var(--yellow);}
+
+  .submit-btn{
+    width:100%; margin-top:8px; padding:16px; border:none; border-radius:6px;
+    background:var(--red); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px;
+    letter-spacing:0.05em; cursor:pointer;
+  }
+  .submit-btn:disabled{background:var(--line); color:var(--ink-soft); cursor:not-allowed;}
+
+  .success-box{text-align:center; padding:20px 0;}
+  .success-box .big{font-family:'Bebas Neue',sans-serif; font-size:30px; color:var(--red);}
+  .success-actions{display:flex; flex-direction:column; gap:10px; margin-top:18px;}
+
+  .results-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+  .total-votes{font-family:'Space Mono',monospace; font-size:13px;}
+  .gear{background:none; border:none; font-size:18px; cursor:pointer;}
+  .updated{font-family:'Space Mono',monospace; font-size:10px; color:var(--ink-soft); text-align:right; margin-bottom:10px;}
+
+  .settings-panel{border:1px dashed var(--ink-soft); border-radius:6px; padding:12px; margin-bottom:16px; font-family:'Space Mono',monospace; font-size:13px;}
+  .settings-row{display:flex; gap:8px; align-items:center; margin-bottom:10px;}
+  .settings-row input{width:70px; padding:6px; font-family:'Space Mono',monospace; border:1px solid var(--line); border-radius:4px;}
+  .mini-btn{padding:8px 12px; border:1px solid var(--ink); background:var(--paper); border-radius:4px; cursor:pointer; font-family:'Space Mono',monospace; font-size:12px;}
+  .danger-btn{border-color:var(--red); color:var(--red);}
+
+  .receipt-line{padding:10px 0; border-bottom:1px dotted var(--line);}
+  .receipt-line-top{display:flex; align-items:baseline; gap:6px; font-family:'Space Mono',monospace;}
+  .rank{font-weight:700; width:20px;}
+  .group-name{font-weight:700; font-size:15px;}
+  .dots{flex:1; border-bottom:1px dotted var(--ink-soft); margin:0 4px; transform:translateY(-4px);}
+  .score{font-weight:700; color:var(--red);}
+  .votes-count{color:var(--ink-soft); font-size:12px;}
+  .breakdown{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; font-family:'Space Mono',monospace; font-size:11px; color:var(--ink-soft);}
+
+  .empty-note{text-align:center; color:var(--ink-soft); font-family:'Space Mono',monospace; font-size:13px; padding:20px 0;}
+  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; font-family:'Space Mono',monospace; z-index:50;}
+  @media (prefers-reduced-motion:no-preference){ .stamp-btn,.tag-btn{transition:transform .12s ease;} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const CRITERIA = [
+  {key:'a', label:'① 가장 방문해보고 싶다'},
+  {key:'b', label:'② 가장 아이디어가 좋다'},
+  {key:'c', label:'③ 가장 현실성이 있다'},
+  {key:'d', label:'④ 가장 재미있다'},
+];
+
+let state = {
+  view:'home',
+  numGroups:6,
+  selectedGroup:null,
+  ratings:{a:0,b:0,c:0,d:0},
+  ratedGroups:new Set(),
+  results:{},
+  seenKeys:new Set(),
+  lastUpdate:null,
+  settingsOpen:false,
+  toast:null,
+  pollTimer:null,
+};
+
+function showToast(msg){
+  state.toast = msg;
+  render();
+  setTimeout(()=>{ state.toast=null; render(); }, 2200);
+}
+
+async function loadConfig(){
+  try{
+    const r = await window.storage.get('config:6반', true);
+    if(r && r.value){
+      const cfg = JSON.parse(r.value);
+      if(cfg.numGroups) state.numGroups = cfg.numGroups;
+    }
+  }catch(e){ /* no config yet, keep default */ }
+}
+
+async function saveConfig(n){
+  try{
+    await window.storage.set('config:6반', JSON.stringify({numGroups:n}), true);
+  }catch(e){ showToast('설정 저장에 실패했어요. 다시 시도해주세요.'); }
+}
+
+function goHome(){ state.view='home'; state.selectedGroup=null; render(); }
+function goVote(){ state.view='vote-grid'; render(); }
+function goResults(){ state.view='results'; render(); startPolling(); }
+
+function pickGroup(n){
+  state.selectedGroup = n;
+  state.ratings = {a:0,b:0,c:0,d:0};
+  state.view = 'vote-rate';
+  render();
+}
+
+function setRating(key, val){
+  state.ratings[key] = val;
+  render();
+}
+
+async function submitVote(){
+  const r = state.ratings;
+  if(!r.a || !r.b || !r.c || !r.d) return;
+  const key = `vote:6반:${state.selectedGroup}:${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+  try{
+    const res = await window.storage.set(key, JSON.stringify(r), true);
+    if(!res) throw new Error('no result');
+    state.ratedGroups.add(state.selectedGroup);
+    state.view = 'vote-success';
+    render();
+  }catch(e){
+    showToast('제출에 실패했어요. 네트워크를 확인하고 다시 눌러주세요.');
+  }
+}
+
+function backToGrid(){ state.view='vote-grid'; state.selectedGroup=null; render(); }
+
+async function refreshResults(){
+  for(let g=1; g<=state.numGroups; g++){
+    if(!state.results[g]) state.results[g] = {count:0,sumA:0,sumB:0,sumC:0,sumD:0};
+    try{
+      const listRes = await window.storage.list(`vote:6반:${g}:`, true);
+      const keys = (listRes && listRes.keys) ? listRes.keys : [];
+      const newKeys = keys.filter(k => !state.seenKeys.has(k));
+      for(const k of newKeys){
+        try{
+          const got = await window.storage.get(k, true);
+          if(got && got.value){
+            const v = JSON.parse(got.value);
+            const agg = state.results[g];
+            agg.count += 1;
+            agg.sumA += Number(v.a)||0;
+            agg.sumB += Number(v.b)||0;
+            agg.sumC += Number(v.c)||0;
+            agg.sumD += Number(v.d)||0;
+          }
+          state.seenKeys.add(k);
+        }catch(e){ /* skip this vote, keep going */ }
+      }
+    }catch(e){ /* group has no votes yet or list failed */ }
+  }
+  state.lastUpdate = new Date();
+  if(state.view === 'results') render();
+}
+
+function startPolling(){
+  if(state.pollTimer) return;
+  refreshResults();
+  state.pollTimer = setInterval(refreshResults, 4000);
+}
+
+function toggleSettings(){ state.settingsOpen = !state.settingsOpen; render(); }
+
+async function applyNumGroups(){
+  const input = document.getElementById('numGroupsInput');
+  let n = parseInt(input.value, 10);
+  if(isNaN(n) || n<2) n=2;
+  if(n>20) n=20;
+  state.numGroups = n;
+  await saveConfig(n);
+  render();
+  showToast(`${n}개 조로 설정했어요.`);
+}
+
+let resetArmed = false;
+async function resetAll(){
+  const btn = document.getElementById('resetBtn');
+  if(!resetArmed){
+    resetArmed = true;
+    btn.textContent = '정말 초기화? 한번더 클릭';
+    setTimeout(()=>{ resetArmed=false; if(btn) btn.textContent='전체 투표 초기화'; }, 3000);
+    return;
+  }
+  resetArmed = false;
+  try{
+    for(let g=1; g<=state.numGroups; g++){
+      const listRes = await window.storage.list(`vote:6반:${g}:`, true);
+      const keys = (listRes && listRes.keys) ? listRes.keys : [];
+      for(const k of keys){
+        try{ await window.storage.delete(k, true); }catch(e){}
+      }
+    }
+    state.results = {};
+    state.seenKeys = new Set();
+    render();
+    showToast('모든 투표를 초기화했어요.');
+  }catch(e){
+    showToast('초기화 중 문제가 발생했어요.');
+  }
+}
+
+function fmt(n){ return (Math.round(n*10)/10).toFixed(1); }
+
+function renderStars(key, val){
+  let html = '<div class="stars">';
+  for(let i=1;i<=5;i++){
+    html += `<span class="star ${i<=val?'filled':''}" onclick="setRating('${key}',${i})">${i<=val?'★':'☆'}</span>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  let html = '';
+
+  if(state.view === 'home'){
+    html = `
+      <div class="receipt-shell">
+        <div class="store-header">
+          <div class="barcode-mini"></div>
+          <h1 class="brand">RETAIL CX MARKET</h1>
+          <p class="tagline">— 6반 조별 아이디어 실시간 투표 —</p>
+        </div>
+        <hr class="divider">
+        <div class="home-actions">
+          <button class="stamp-btn stamp-red" onclick="goVote()">투표하기<span class="sub">학생용 · 스마트폰</span></button>
+          <button class="stamp-btn stamp-ink" onclick="goResults()">결과보기<span class="sub">진행자 · 화면 공유용</span></button>
+        </div>
+      </div>`;
+  }
+
+  else if(state.view === 'vote-grid'){
+    let btns = '';
+    for(let g=1; g<=state.numGroups; g++){
+      const done = state.ratedGroups.has(g);
+      btns += `<button class="tag-btn ${done?'done':''}" onclick="${done?'':`pickGroup(${g})`}">${g}조${done?'<span class=\"check\">✓ 완료</span>':''}</button>`;
+    }
+    html = `
+      <div class="receipt-shell">
+        <div class="topbar">
+          <button class="back-btn" onclick="goHome()">‹ 처음으로</button>
+        </div>
+        <p class="step-label">STEP 1 / 2</p>
+        <h2 class="h2">평가할 조를 선택하세요</h2>
+        <div class="group-grid">${btns}</div>
+      </div>`;
+  }
+
+  else if(state.view === 'vote-rate'){
+    let cards = CRITERIA.map(c => `
+      <div class="criteria-card">
+        <div class="criteria-label">${c.label}</div>
+        ${renderStars(c.key, state.ratings[c.key])}
+      </div>`).join('');
+    const allSet = state.ratings.a && state.ratings.b && state.ratings.c && state.ratings.d;
+    html = `
+      <div class="receipt-shell">
+        <div class="topbar">
+          <button class="back-btn" onclick="backToGrid()">‹ 조 다시 선택</button>
+        </div>
+        <p class="step-label">STEP 2 / 2</p>
+        <h2 class="h2">${state.selectedGroup}조 평가하기</h2>
+        ${cards}
+        <button class="submit-btn" ${allSet?'':'disabled'} onclick="submitVote()">제출하기</button>
+      </div>`;
+  }
+
+  else if(state.view === 'vote-success'){
+    html = `
+      <div class="receipt-shell">
+        <div class="success-box">
+          <div class="big">제출 완료!</div>
+          <p class="mono" style="color:var(--ink-soft);font-size:13px;">${state.selectedGroup}조 평가가 저장됐어요.</p>
+          <div class="success-actions">
+            <button class="stamp-btn stamp-red" onclick="backToGrid()">다른 조 평가하기</button>
+            <button class="stamp-btn stamp-ink" onclick="goHome()">완료</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  else if(state.view === 'results'){
+    const rows = [];
+    for(let g=1; g<=state.numGroups; g++){
+      const r = state.results[g] || {count:0,sumA:0,sumB:0,sumC:0,sumD:0};
+      const avgA = r.count? r.sumA/r.count : 0;
+      const avgB = r.count? r.sumB/r.count : 0;
+      const avgC = r.count? r.sumC/r.count : 0;
+      const avgD = r.count? r.sumD/r.count : 0;
+      const overall = r.count? (avgA+avgB+avgC+avgD)/4 : 0;
+      rows.push({g, count:r.count, overall, avgA, avgB, avgC, avgD});
+    }
+    rows.sort((x,y)=> y.overall - x.overall || y.count - x.count);
+    const totalVotes = rows.reduce((s,r)=>s+r.count,0);
+
+    const linesHtml = rows.map((r,idx)=> `
+      <div class="receipt-line">
+        <div class="receipt-line-top">
+          <span class="rank">${idx+1}.</span>
+          <span class="group-name">${r.g}조</span>
+          <span class="dots"></span>
+          <span class="score">${r.count? '★'+fmt(r.overall) : '—'}</span>
+          <span class="votes-count">(${r.count}표)</span>
+        </div>
+        ${r.count? `<div class="breakdown">
+          <span>방문 ${fmt(r.avgA)}</span>
+          <span>아이디어 ${fmt(r.avgB)}</span>
+          <span>현실성 ${fmt(r.avgC)}</span>
+          <span>재미 ${fmt(r.avgD)}</span>
+        </div>` : ''}
+      </div>`).join('');
+
+    const updatedStr = state.lastUpdate ? state.lastUpdate.toLocaleTimeString('ko-KR') : '-';
+
+    html = `
+      <div class="receipt-shell">
+        <div class="topbar">
+          <button class="back-btn" onclick="stopAndGoHome()">‹ 처음으로</button>
+          <button class="gear" onclick="toggleSettings()">⚙</button>
+        </div>
+        <div class="store-header" style="margin-bottom:8px;">
+          <div class="barcode-mini"></div>
+          <h1 class="brand" style="font-size:26px;">VOTE RESULTS</h1>
+        </div>
+        <div class="results-head">
+          <span class="total-votes mono">총 투표수 : ${totalVotes}표 · ${state.numGroups}개 조</span>
+        </div>
+        <div class="updated">마지막 업데이트 ${updatedStr}</div>
+        ${state.settingsOpen? `
+        <div class="settings-panel">
+          <div class="settings-row">
+            <label>조 개수</label>
+            <input id="numGroupsInput" type="number" min="2" max="20" value="${state.numGroups}">
+            <button class="mini-btn" onclick="applyNumGroups()">적용</button>
+          </div>
+          <button id="resetBtn" class="mini-btn danger-btn" onclick="resetAll()">전체 투표 초기화</button>
+        </div>` : ''}
+        <hr class="divider">
+        ${totalVotes>0 ? linesHtml : '<div class="empty-note">아직 제출된 투표가 없어요.<br>학생들이 투표를 시작하면 여기에 실시간으로 표시돼요.</div>'}
+        <div class="barcode-mini" style="margin-top:20px;"></div>
+      </div>`;
+  }
+
+  if(state.toast){
+    html += `<div class="toast">${state.toast}</div>`;
+  }
+
+  app.innerHTML = html;
+}
+
+function stopAndGoHome(){
+  if(state.pollTimer){ clearInterval(state.pollTimer); state.pollTimer=null; }
+  goHome();
+}
+
+(async function init(){
+  await loadConfig();
+  render();
+})();
+</script>
+</body>
+</html>
